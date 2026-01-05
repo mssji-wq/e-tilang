@@ -55,13 +55,23 @@ export default function CreateTicketPage() {
 
         if (usersError) {
           console.error("[v0] Error mengambil masyarakat:", usersError)
+          setError("Gagal mengambil data masyarakat: " + usersError.message)
         } else {
           console.log("[v0] Data masyarakat ditemukan:", usersData?.length || 0)
           setUsers(usersData || [])
         }
 
-        const { data: vehiclesData } = await supabase.from("vehicles").select("*").order("plate_number")
-        const { data: violationsData } = await supabase.from("violations").select("*").order("name")
+        const { data: vehiclesData, error: vehiclesError } = await supabase
+          .from("vehicles")
+          .select("*")
+          .order("plate_number")
+        if (vehiclesError) console.error("[v0] Error mengambil kendaraan:", vehiclesError)
+
+        const { data: violationsData, error: violationsError } = await supabase
+          .from("violations")
+          .select("*")
+          .order("name")
+        if (violationsError) console.error("[v0] Error mengambil pelanggaran:", violationsError)
 
         setVehicles(vehiclesData || [])
         setViolations(violationsData || [])
